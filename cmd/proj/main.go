@@ -16,7 +16,9 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sfrieds3/proj/internal/project"
+	"github.com/sfrieds3/proj/internal/skill"
 	"github.com/sfrieds3/proj/internal/view"
+	"github.com/sfrieds3/proj/skills"
 )
 
 var version = ""
@@ -136,10 +138,28 @@ func root() *cobra.Command {
 			return a.apply(cmd.OutOrStdout(), projects)
 		},
 	}
+	var opts skill.Options
+	skillCmd := &cobra.Command{
+		Use:   "skill",
+		Short: "Install the bundled agent skill",
+		Args:  cobra.NoArgs,
+		// Installing needs no project files, so a broken one must not stop it.
+		PersistentPreRunE: func(*cobra.Command, []string) error { return nil },
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return skill.Install(cmd.OutOrStdout(), "proj", skills.Skill, opts)
+		},
+	}
+	flags := skillCmd.Flags()
+	flags.BoolVar(&opts.Agents, "agents", false, "install in .agents/skills (default)")
+	flags.BoolVar(&opts.Claude, "claude", false, "install in .claude/skills")
+	flags.BoolVar(&opts.Pi, "pi", false, "install in Pi's skills folder")
+	flags.BoolVar(&opts.All, "all", false, "install in all three")
+	flags.BoolVar(&opts.Local, "local", false, "install in the current git repo, not home")
+	flags.BoolVar(&opts.Overwrite, "overwrite", false, "replace a skill that differs")
 	for _, c := range []*cobra.Command{list, show, which} {
 		c.Flags().BoolVar(&a.json, "json", false, "print JSON")
 	}
-	cmd.AddCommand(add, remove, list, show, which, sync)
+	cmd.AddCommand(add, remove, list, show, which, sync, skillCmd)
 	return cmd
 }
 

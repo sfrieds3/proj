@@ -12,3 +12,5 @@ description: Look up which project the current repo belongs to and where its rel
 - `proj list --json` and `proj show NAME --json` cover projects you are not in.
 
 Change projects only when the user asks: `proj add NAME PATH -d "what it is for"`, `proj remove NAME REPO`. `proj remove NAME` with no repo deletes the whole project.
+
+`proj skill` installs or updates this skill (`--claude`, `--pi`, `--all`; `--overwrite` after upgrading proj). Run it only when the user asks.

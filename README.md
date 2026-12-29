@@ -17,7 +17,7 @@ Group related repos into projects that you and your coding agents can look up.
 go install github.com/sfrieds3/proj/cmd/proj@latest
 ```
 
-From a clone, `just link` installs the binary and links the agent skill.
+Then `proj skill` installs the [agent skill](#agent-skill). From a clone, `just link` installs the binary and links the skill instead.
 
 ## Use
 
@@ -35,6 +35,14 @@ proj remove demo                    # the whole project
 `show`, `list` and `which` take `--json`. `which` works from inside any repo in a project, a git worktree of one, or the project folder, and exits 1 when nothing matches.
 
 Shell completion: `proj completion zsh|bash|fish`.
+
+## Agent skill
+
+`proj skill` installs the agent skill bundled in the binary, so no checkout is needed. It writes to `~/.agents/skills` by default; `--claude`, `--pi` or `--all` choose other places, and `--local` uses the current git repo instead of home. After upgrading, run it with `--overwrite` to replace the old copy.
+
+```sh
+proj skill --agents --claude
+```
 
 ## Project folders
 
