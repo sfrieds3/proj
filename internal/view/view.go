@@ -1,5 +1,5 @@
 // Package view builds the per-project folders: symlinks to the repos and an
-// AGENTS.md listing their real paths.
+// AGENTS.md listing them by relative path.
 package view
 
 import (
@@ -144,14 +144,15 @@ func agents(p project.Project) string {
 	if p.Description != "" {
 		fmt.Fprintf(&b, "%s\n\n", p.Description)
 	}
-	b.WriteString("The folders here are symlinks. Search and edit the real paths below, and read a repo's instructions before working in it.\n\n")
+	b.WriteString("The folders here are symlinks to the repos. Include the folder in the path when searching, since search tools skip symlinks they find on their own. Read a repo's instructions before working in it.\n\n")
 	for _, repo := range p.Repos {
-		fmt.Fprintf(&b, "- %s: `%s`", repo.Name, repo.Path)
+		// The trailing slash makes tools such as find follow the link.
+		fmt.Fprintf(&b, "- %s: `./%s/`", repo.Name, repo.Name)
 		if repo.Description != "" {
 			fmt.Fprintf(&b, ": %s", repo.Description)
 		}
 		if repo.Instructions != "" {
-			fmt.Fprintf(&b, " (instructions: `%s`)", repo.Instructions)
+			fmt.Fprintf(&b, " (instructions: `./%s/%s`)", repo.Name, filepath.Base(repo.Instructions))
 		}
 		b.WriteString("\n")
 	}

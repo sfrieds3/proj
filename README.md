@@ -38,7 +38,7 @@ Shell completion: `proj completion zsh|bash|fish`.
 
 ## Project folders
 
-Each project gets a folder in `~/projects` holding symlinks to its repos, plus an `AGENTS.md` listing their real paths, so an agent can be started there. Search the real paths: search tools do not follow the symlinks by default.
+Each project gets a folder in `~/projects` holding symlinks to its repos, plus an `AGENTS.md` listing them by relative path, so an agent can be started there. Include the repo folder in the path when searching: search tools do not follow symlinks they find on their own.
 
 `add` and `remove` keep the folders current. Only the marked block of `AGENTS.md` is rewritten, so your notes around it stay, and `proj` only removes links it recorded in `~/projects/.proj-links.json`.
 

@@ -93,6 +93,7 @@ const file = ".config/proj/projects/demo.toml"
 
 func TestAddAndRemoveKeepComments(t *testing.T) {
 	e := newEnv(t, "code/demo-app", "code/demo-lib")
+	e.write("code/demo-app/AGENTS.md", "app notes\n")
 	e.write(file, "# about demo\ndescription = \"Demo\"\n")
 	e.run("add", "demo", e.path("code/demo-app"), "-d", "the app")
 	e.write(file, e.read(file)+"\n# about the lib\n[[repos]]\npath = \"~/code/demo-lib\"\n")
@@ -101,10 +102,13 @@ func TestAddAndRemoveKeepComments(t *testing.T) {
 		t.Fatalf("path not abbreviated:\n%s", got)
 	}
 	agents := e.read("projects/demo/AGENTS.md")
-	for _, want := range []string{"Demo", "`" + e.path("code/demo-app") + "`: the app", e.path("code/demo-lib")} {
+	for _, want := range []string{"Demo", "`./demo-app/`: the app (instructions: `./demo-app/AGENTS.md`)", "`./demo-lib/`"} {
 		if !strings.Contains(agents, want) {
 			t.Fatalf("AGENTS.md lacks %q:\n%s", want, agents)
 		}
+	}
+	if strings.Contains(agents, e.path("code")) {
+		t.Fatalf("AGENTS.md has absolute paths:\n%s", agents)
 	}
 
 	e.run("remove", "demo", "demo-app")
