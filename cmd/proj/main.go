@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sfrieds3/proj/internal/hook"
 	"github.com/sfrieds3/proj/internal/project"
 	"github.com/sfrieds3/proj/internal/skill"
 	"github.com/sfrieds3/proj/internal/view"
@@ -126,6 +128,54 @@ func root() *cobra.Command {
 			return a.which(cmd.OutOrStdout(), path)
 		},
 	}
+	var agent, event string
+	contextCmd := &cobra.Command{
+		Use:   "context [PATH]",
+		Short: "Tell an agent about the other repos in this project",
+		Long: "Print the other repos in the projects holding a path (default: here) and\n" +
+			"which of their instruction files the agent should read. Prints nothing\n" +
+			"outside a project.",
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := "."
+			if len(args) > 0 {
+				path = args[0]
+			}
+			if event == "" {
+				return a.context(cmd.OutOrStdout(), path, agent)
+			}
+			var text bytes.Buffer
+			if err := a.context(&text, path, agent); err != nil || text.Len() == 0 {
+				return err
+			}
+			// Some events only take their context as JSON.
+			return emit(cmd.OutOrStdout(), map[string]any{"hookSpecificOutput": map[string]string{
+				"hookEventName": event, "additionalContext": text.String(),
+			}})
+		},
+	}
+	contextCmd.Flags().StringVar(&agent, "agent", "pi", "claude, codex or pi")
+	contextCmd.Flags().StringVar(&event, "event", "", "wrap the output as JSON for this hook event")
+	_ = contextCmd.RegisterFlagCompletionFunc("agent", cobra.FixedCompletions([]string{"claude", "codex", "pi"}, cobra.ShellCompDirectiveNoFileComp))
+
+	var hooks hook.Options
+	hookCmd := &cobra.Command{
+		Use:   "hook",
+		Short: "Run proj context when agent sessions start",
+		Long: "Add a SessionStart hook to Claude Code and Codex, and an extension to Pi,\n" +
+			"so new sessions learn about the project's repos. Sets up all three unless\n" +
+			"you name some. Safe to run again.",
+		Args: cobra.NoArgs,
+		// Installing needs no project files, so a broken one must not stop it.
+		PersistentPreRunE: func(*cobra.Command, []string) error { return nil },
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return hook.Install(cmd.OutOrStdout(), hooks)
+		},
+	}
+	hookCmd.Flags().BoolVar(&hooks.Claude, "claude", false, "Claude Code only")
+	hookCmd.Flags().BoolVar(&hooks.Codex, "codex", false, "Codex only")
+	hookCmd.Flags().BoolVar(&hooks.Pi, "pi", false, "Pi only")
+
 	sync := &cobra.Command{
 		Use:   "sync",
 		Short: "Rebuild the project folders after editing files by hand",
@@ -159,7 +209,7 @@ func root() *cobra.Command {
 	for _, c := range []*cobra.Command{list, show, which} {
 		c.Flags().BoolVar(&a.json, "json", false, "print JSON")
 	}
-	cmd.AddCommand(add, remove, list, show, which, a.statusCommand(), sync, skillCmd)
+	cmd.AddCommand(add, remove, list, show, which, a.statusCommand(), sync, contextCmd, hookCmd, skillCmd)
 	return cmd
 }
 

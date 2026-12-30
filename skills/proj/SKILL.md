@@ -17,4 +17,6 @@ Change projects only when the user asks: `proj add NAME PATH -d "what it is for"
 
 To skip repos in a wildcard entry such as `path = "~/code/demo-group/*"`, set `exclude = ["demo-old", "demo-fork"]` in that `[[repos]]` table and run `proj sync`. Names match folders exactly and affect only that entry.
 
+`proj context` prints the same list as a short note for an agent. `proj hook` (`--claude`, `--codex`, `--pi`) makes new sessions run it automatically; run it only when the user asks.
+
 `proj skill` installs or updates this skill (`--claude`, `--pi`, `--all`; `--overwrite` after upgrading proj). Run it only when the user asks.

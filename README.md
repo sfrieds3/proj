@@ -54,6 +54,20 @@ Shell completion: `proj completion zsh|bash|fish`.
 proj skill --agents --claude
 ```
 
+## Telling agents about a project
+
+`proj context` prints the other repos in your project and which instruction files to read for each, so an agent working in one repo knows about the rest. It prints nothing outside a project.
+
+```sh
+proj context                 # Pi's files: AGENTS.md or CLAUDE.md, plus .pi/AGENTS*.md
+proj context --agent claude  # CLAUDE.md and .claude/rules, else AGENTS.md
+proj context --agent codex   # AGENTS.override.md, else AGENTS.md
+```
+
+`proj hook` runs it for you at the start of every session. It adds a `SessionStart` hook to `~/.claude/settings.json` and `~/.codex/hooks.json` (plus `SubagentStart` for Claude, whose subagents do not see the first), and writes a Pi extension to `~/.pi/agent/extensions/proj.ts`. `--claude`, `--codex` or `--pi` sets up only those, and running it again is safe. `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `PI_CODING_AGENT_DIR` are honored. Codex asks you to trust a new hook the next time it starts.
+
+To uninstall, delete the `proj context` entries from the two JSON files and remove `proj.ts`.
+
 ## Project folders
 
 Each project gets a folder in `~/projects` holding symlinks to its repos, plus an `AGENTS.md` listing them by relative path, so an agent can be started there. Include the repo folder in the path when searching: search tools do not follow symlinks they find on their own.
