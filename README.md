@@ -59,7 +59,7 @@ proj skill --agents --claude
 `proj context` prints the other repos in your project and which instruction files to read for each, so an agent working in one repo knows about the rest. It prints nothing outside a project.
 
 ```sh
-proj context                 # Pi's files: AGENTS.md, else CLAUDE.md
+proj context                 # Pi's files: AGENTS.md or CLAUDE.md, plus .pi/AGENTS*.md
 proj context --agent claude  # CLAUDE.md and .claude/rules, else AGENTS.md
 proj context --agent codex   # AGENTS.override.md, else AGENTS.md
 ```

@@ -31,7 +31,7 @@ var harnesses = map[string]harness{
 	},
 	"pi": {
 		fallback: []string{"AGENTS.override.md", "AGENTS.md", "CLAUDE.md"},
-		extra:    []string{".pi/APPEND_SYSTEM.md"},
+		extra:    []string{".pi/AGENTS.md", ".pi/AGENTS.local.md", ".pi/APPEND_SYSTEM.md"},
 		skills:   []string{".pi/skills", ".agents/skills"},
 	},
 }

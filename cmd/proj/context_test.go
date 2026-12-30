@@ -11,6 +11,7 @@ func TestContext(t *testing.T) {
 	e.write("code/demo-lib/CLAUDE.md", "x")
 	e.write("code/demo-lib/.claude/rules/go.md", "x")
 	e.write("code/demo-lib/.pi/APPEND_SYSTEM.md", "x")
+	e.write("code/demo-lib/.pi/AGENTS.local.md", "x")
 	e.write("code/demo-lib/.agents/skills/demo/SKILL.md", "x")
 	e.run("add", "demo", e.path("code/demo-app"))
 	e.run("add", "demo", e.path("code/demo-lib"), "-d", "shared library")
@@ -20,7 +21,7 @@ func TestContext(t *testing.T) {
 	for agent, want := range map[string]string{
 		"claude": lib + "Read CLAUDE.md, .claude/rules\n",
 		"codex":  lib + "Read AGENTS.md. Skills in .agents/skills\n",
-		"pi":     lib + "Read AGENTS.md, .pi/APPEND_SYSTEM.md. Skills in .agents/skills\n",
+		"pi":     lib + "Read AGENTS.md, .pi/AGENTS.local.md, .pi/APPEND_SYSTEM.md. Skills in .agents/skills\n",
 	} {
 		got := e.run("context", e.path("code/demo-app"), "--agent", agent)
 		for _, part := range []string{"You are in `demo-app`.", want, e.path("code/demo-bare") + "`. No instructions file\n"} {
