@@ -141,6 +141,36 @@ func TestWildcard(t *testing.T) {
 	e.run("remove", "demo", e.path("code/group/*"))
 }
 
+func TestWildcardExclude(t *testing.T) {
+	e := newEnv(t, "code/group/demo-app", "code/group/demo-lib", "code/group/demo-lib-v2")
+	const group = "[[repos]]\npath = \"~/code/group/*\"\n"
+	e.write(file, group)
+	e.run("sync")
+	if !e.exists("projects/demo/demo-lib") {
+		t.Fatal("missing initial link")
+	}
+
+	e.write(file, group+`exclude = ["demo-lib", "demo-app"]
+
+[[repos]]
+path = "~/code/group/demo-app"
+name = "app"
+`)
+	e.run("sync")
+	if e.exists("projects/demo/demo-lib") || e.exists("projects/demo/demo-app") {
+		t.Fatal("excluded wildcard links still present")
+	}
+	if !e.exists("projects/demo/app") || !e.exists("projects/demo/demo-lib-v2") {
+		t.Fatal("exclusion affected a separate entry or a longer name")
+	}
+}
+
+func TestExcludeRequiresWildcard(t *testing.T) {
+	e := newEnv(t, "code/demo-app")
+	e.write(file, "[[repos]]\npath = \"~/code/demo-app\"\nexclude = [\"demo-app\"]\n")
+	e.fails("wildcard", "sync")
+}
+
 func TestRefusalsChangeNothing(t *testing.T) {
 	e := newEnv(t, "a/demo-app", "b/demo-app")
 	e.run("add", "demo", e.path("a/demo-app"))

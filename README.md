@@ -64,7 +64,10 @@ description = "the web app"     # optional
 
 [[repos]]
 path = "~/code/demo-group/*"    # git checkouts only; hidden folders skipped
+exclude = ["demo-old", "demo-fork"]
 ```
+
+On a wildcard entry, `exclude` skips exact folder names. It applies only to that entry, so you can list an excluded repo separately with its own name or description.
 
 Run `proj sync` after editing by hand. `add` and `remove` leave your comments in place.
 

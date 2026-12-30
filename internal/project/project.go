@@ -18,9 +18,10 @@ var validName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
 // Entry is one [[repos]] table as written: a path or a wildcard.
 type Entry struct {
-	Path        string `toml:"path"`
-	Name        string `toml:"name,omitempty"`
-	Description string `toml:"description,omitempty"`
+	Path        string   `toml:"path"`
+	Name        string   `toml:"name,omitempty"`
+	Exclude     []string `toml:"exclude,omitempty"`
+	Description string   `toml:"description,omitempty"`
 }
 
 type file struct {
@@ -197,6 +198,9 @@ func (s Store) resolve(name string, data []byte) (Project, error) {
 		if wildcard && entry.Name != "" {
 			return Project{}, fmt.Errorf("%s: wildcard %q cannot have a name", path, entry.Path)
 		}
+		if !wildcard && entry.Exclude != nil {
+			return Project{}, fmt.Errorf("%s: exclude requires a wildcard path, got %q", path, entry.Path)
+		}
 		matches, err := match(pattern, wildcard)
 		if err != nil {
 			return Project{}, fmt.Errorf("%s: %q: %w", path, entry.Path, err)
@@ -205,6 +209,9 @@ func (s Store) resolve(name string, data []byte) (Project, error) {
 			p.Warnings = append(p.Warnings, "nothing matches "+entry.Path)
 		}
 		for _, dir := range matches {
+			if slices.Contains(entry.Exclude, filepath.Base(dir)) {
+				continue
+			}
 			repo := Repo{Name: entry.Name, Path: dir, Description: entry.Description, Instructions: instructions(dir)}
 			if repo.Name == "" {
 				repo.Name = filepath.Base(dir)
