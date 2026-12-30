@@ -36,6 +36,23 @@ proj remove demo                    # the whole project
 
 `show`, `list`, `which` and `status` take `--json`. `which` works from inside any repo in a project, a git worktree of one, or the project folder, and exits 1 when nothing matches.
 
+### Go to a project
+
+Add the shell function to your shell config:
+
+```sh
+eval "$(proj init zsh)"    # ~/.zshrc; or bash in ~/.bashrc
+proj init fish | source    # ~/.config/fish/config.fish
+```
+
+```sh
+proj cd demo            # the project folder
+proj cd demo demo-lib   # that repo's own checkout
+proj cd                 # from inside a repo, up to its project folder
+```
+
+With no project here, plain `proj cd` goes to `~/projects`; in several, it lists them and stays put. `proj path` takes the same arguments and only prints the directory, for scripts: `ls "$(proj path demo)"`.
+
 ### Status
 
 `proj status [PROJECT]` prints one line per repo: branch, dirty files (untracked ones included), commits ahead of and behind its upstream, and worktrees (the main checkout included). Without `PROJECT` it covers the projects holding the current directory, like `which`. It never writes to a repo or fetches, so ahead and behind are as of the last fetch.

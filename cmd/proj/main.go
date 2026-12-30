@@ -210,6 +210,7 @@ func root() *cobra.Command {
 		c.Flags().BoolVar(&a.json, "json", false, "print JSON")
 	}
 	cmd.AddCommand(add, remove, list, show, which, a.statusCommand(), sync, contextCmd, hookCmd, skillCmd)
+	cmd.AddCommand(a.cdCommands()...)
 	return cmd
 }
 
