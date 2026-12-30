@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/sfrieds3/proj/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* **project:** support excluding repo names from wildcard entries ([#11](https://github.com/sfrieds3/proj/issues/11)) ([96e316e](https://github.com/sfrieds3/proj/commit/96e316e4d8fa4ec67124647422bd45bc066c7cfe))
+* **view:** use relative paths in AGENTS.md ([#8](https://github.com/sfrieds3/proj/issues/8)) ([c8fec14](https://github.com/sfrieds3/proj/commit/c8fec140fbcf9e8c4449152f6a00e64b4117fcaa))
+
 ## [0.2.0](https://github.com/sfrieds3/proj/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 
