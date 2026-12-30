@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/sfrieds3/proj/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* **status:** add proj status with per-repo git state and --sync ([#13](https://github.com/sfrieds3/proj/issues/13)) ([e57a32c](https://github.com/sfrieds3/proj/commit/e57a32ce1f7c9a22b161ab261e6240bfbb68a727))
+
 ## [0.3.0](https://github.com/sfrieds3/proj/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 
