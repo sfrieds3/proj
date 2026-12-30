@@ -27,12 +27,22 @@ proj add demo ~/code/demo-lib -d "shared library"
 proj add demo '~/code/demo-group/*' # quoted: stays a wildcard
 proj which                          # which projects is this repo in?
 proj show demo
+proj status                         # git state of the repos around you
+proj status demo --sync
 proj list
 proj remove demo demo-lib           # by name or path
 proj remove demo                    # the whole project
 ```
 
-`show`, `list` and `which` take `--json`. `which` works from inside any repo in a project, a git worktree of one, or the project folder, and exits 1 when nothing matches.
+`show`, `list`, `which` and `status` take `--json`. `which` works from inside any repo in a project, a git worktree of one, or the project folder, and exits 1 when nothing matches.
+
+### Status
+
+`proj status [PROJECT]` prints one line per repo: branch, dirty files (untracked ones included), commits ahead of and behind its upstream, and worktrees (the main checkout included). Without `PROJECT` it covers the projects holding the current directory, like `which`. It never writes to a repo or fetches, so ahead and behind are as of the last fetch.
+
+`--sync` needs a [`repos`](https://github.com/sfrieds3/repos) with `--json` support on `PATH`, and fails with a message if there is none. For each project repo that `repos` manages at the same local path it adds `in sync`, `pending` or `blocked` with a short reason, and `not managed` for the rest. `repos` checks the live remote and its SSH checkouts, so this is slower.
+
+With `--json` the output is a list of projects, each with `name`, `repos` and any `warnings`. A repo has `name`, `path`, `branch`, `dirty` (a count), `ahead`, `behind` (both left out without an upstream), `worktrees`, `error` when git cannot read it, and with `--sync` a `sync` object with `state` (`in_sync`, `pending`, `blocked`, `not_managed`) and `reason`.
 
 Shell completion: `proj completion zsh|bash|fish`.
 

@@ -11,6 +11,8 @@ description: Look up which project the current repo belongs to and where its rel
 - Read its `instructions` file before working in it.
 - `proj list --json` and `proj show NAME --json` cover projects you are not in.
 
+`proj status [PROJECT] --json` gives each repo's `branch`, `dirty` file count, `ahead`/`behind` its upstream as of the last fetch, and `worktrees`, without writing or fetching. Add `--sync` only when asked whether checkouts are in sync: it runs the `repos` CLI, which contacts remotes, and each repo gets `sync.state` (`in_sync`, `pending`, `blocked`, `not_managed`) and `sync.reason`.
+
 Change projects only when the user asks: `proj add NAME PATH -d "what it is for"`, `proj remove NAME REPO`. `proj remove NAME` with no repo deletes the whole project.
 
 To skip repos in a wildcard entry such as `path = "~/code/demo-group/*"`, set `exclude = ["demo-old", "demo-fork"]` in that `[[repos]]` table and run `proj sync`. Names match folders exactly and affect only that entry.
