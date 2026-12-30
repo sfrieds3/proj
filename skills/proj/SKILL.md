@@ -11,6 +11,8 @@ description: Look up which project the current repo belongs to and where its rel
 - Read its `instructions` file before working in it.
 - `proj list --json` and `proj show NAME --json` cover projects you are not in.
 
+`proj path NAME [REPO]` prints a project folder or a repo's checkout. `proj cd` is a shell function for the user; use `proj path` instead.
+
 `proj status [PROJECT] --json` gives each repo's `branch`, `dirty` file count, `ahead`/`behind` its upstream as of the last fetch, and `worktrees`, without writing or fetching. Add `--sync` only when asked whether checkouts are in sync: it runs the `repos` CLI, which contacts remotes, and each repo gets `sync.state` (`in_sync`, `pending`, `blocked`, `not_managed`) and `sync.reason`.
 
 Change projects only when the user asks: `proj add NAME PATH -d "what it is for"`, `proj remove NAME REPO`. `proj remove NAME` with no repo deletes the whole project.
