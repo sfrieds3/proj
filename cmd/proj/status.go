@@ -55,6 +55,22 @@ func (a *app) statusCommand() *cobra.Command {
 	return cmd
 }
 
+// addSync asks about every project's repos at once.
+func addSync(manager *repos, statuses []projectStatus) {
+	var paths []string
+	for _, s := range statuses {
+		for _, r := range s.Repos {
+			paths = append(paths, r.Path)
+		}
+	}
+	found := manager.status(paths)
+	for _, s := range statuses {
+		for i := range s.Repos {
+			s.Repos[i].Sync, found = found[0], found[1:]
+		}
+	}
+}
+
 func (a *app) status(out io.Writer, args []string, sync bool) error {
 	var projects []project.Project
 	if len(args) > 0 {
@@ -81,13 +97,12 @@ func (a *app) status(out io.Writer, args []string, sync bool) error {
 	for _, p := range projects {
 		s := projectStatus{Name: p.Name, Repos: []repoStatus{}, Warnings: p.Warnings}
 		for _, repo := range p.Repos {
-			r := gitStatus(repo)
-			if manager != nil {
-				r.Sync = manager.status(repo.Path)
-			}
-			s.Repos = append(s.Repos, r)
+			s.Repos = append(s.Repos, gitStatus(repo))
 		}
 		statuses = append(statuses, s)
+	}
+	if manager != nil {
+		addSync(manager, statuses)
 	}
 	if a.json {
 		if err := emit(out, statuses); err != nil {

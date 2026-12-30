@@ -6,14 +6,14 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
+	"sync"
 )
 
 // repos is the optional CLI that syncs checkouts. proj only runs it, and only
 // its list and status commands.
 type repos struct {
-	path    string
-	names   map[string]string // resolved local path -> repos name
-	results map[string]*syncStatus
+	path  string
+	names map[string]string // resolved local path -> repos name
 }
 
 type syncStatus struct {
@@ -54,7 +54,7 @@ func openRepos() (*repos, error) {
 	if err != nil {
 		return nil, errors.New("--sync needs the repos CLI, which is not on PATH")
 	}
-	r := &repos{path: path, names: map[string]string{}, results: map[string]*syncStatus{}}
+	r := &repos{path: path, names: map[string]string{}}
 	list, err := r.run("list", "--json")
 	if err != nil {
 		return nil, err
@@ -90,16 +90,38 @@ func (r *repos) run(args ...string) ([]reposRepo, error) {
 	return nil, fmt.Errorf("%s did not print the expected JSON; is repos up to date?", command)
 }
 
-// status asks about one repo at a time, so repos outside the project are never
-// probed.
-func (r *repos) status(path string) *syncStatus {
-	name, ok := r.names[resolved(path)]
-	if !ok {
-		return &syncStatus{State: "not_managed"}
+// status asks only about the repos at paths, so others are never probed. The
+// calls run together, as each one waits on the network.
+func (r *repos) status(paths []string) []*syncStatus {
+	statuses := make([]*syncStatus, len(paths))
+	asked := map[string]func() *syncStatus{}
+	slots := make(chan struct{}, 6)
+	var group sync.WaitGroup
+	for i, path := range paths {
+		name, ok := r.names[resolved(path)]
+		if !ok {
+			statuses[i] = &syncStatus{State: "not_managed"}
+			continue
+		}
+		if asked[name] == nil {
+			asked[name] = sync.OnceValue(func() *syncStatus {
+				slots <- struct{}{}
+				defer func() { <-slots }()
+				return r.query(name)
+			})
+		}
+		ask := asked[name]
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			statuses[i] = ask()
+		}()
 	}
-	if s, ok := r.results[name]; ok {
-		return s
-	}
+	group.Wait()
+	return statuses
+}
+
+func (r *repos) query(name string) *syncStatus {
 	s := &syncStatus{State: "blocked", Reason: "repos did not report it"}
 	list, err := r.run("status", name, "--json")
 	if err != nil {
@@ -118,7 +140,6 @@ func (r *repos) status(path string) *syncStatus {
 			s.Reason = short(fmt.Sprintf("unknown state %q", repo.State))
 		}
 	}
-	r.results[name] = s
 	return s
 }
 
