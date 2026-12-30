@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/sfrieds3/proj/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* add proj cd to jump to a project or repo ([#18](https://github.com/sfrieds3/proj/issues/18)) ([284be14](https://github.com/sfrieds3/proj/commit/284be14f8440ba87194313576f115394eea73b23))
+* add proj context and proj hook to tell agents about sibling repos ([#16](https://github.com/sfrieds3/proj/issues/16)) ([dc9422b](https://github.com/sfrieds3/proj/commit/dc9422be1fa9e5a77f5e6240dc292e821f581308))
+
 ## [0.4.0](https://github.com/sfrieds3/proj/compare/v0.3.0...v0.4.0) (2026-12-30)
 
 
