@@ -159,7 +159,7 @@ func root() *cobra.Command {
 	for _, c := range []*cobra.Command{list, show, which} {
 		c.Flags().BoolVar(&a.json, "json", false, "print JSON")
 	}
-	cmd.AddCommand(add, remove, list, show, which, sync, skillCmd)
+	cmd.AddCommand(add, remove, list, show, which, a.statusCommand(), sync, skillCmd)
 	return cmd
 }
 
@@ -316,13 +316,14 @@ func within(path, dir string) bool {
 	return err == nil && filepath.IsLocal(rel)
 }
 
-func (a *app) which(out io.Writer, path string) error {
+// containing lists the projects holding path, marking the repos that do.
+func (a *app) containing(path string) ([]project.Project, error) {
 	full, err := a.absolute(path)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if _, err := os.Stat(full); err != nil {
-		return err
+		return nil, err
 	}
 	full = resolved(full)
 	candidates := []string{full}
@@ -331,7 +332,7 @@ func (a *app) which(out io.Writer, path string) error {
 	}
 	projects, err := a.store.All()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	found := []project.Project{}
 	for _, p := range projects {
@@ -347,6 +348,14 @@ func (a *app) which(out io.Writer, path string) error {
 		if match {
 			found = append(found, p)
 		}
+	}
+	return found, nil
+}
+
+func (a *app) which(out io.Writer, path string) error {
+	found, err := a.containing(path)
+	if err != nil {
+		return err
 	}
 	if a.json {
 		if err := emit(out, found); err != nil {
